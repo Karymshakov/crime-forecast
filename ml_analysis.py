@@ -10,8 +10,8 @@ import seaborn as sns
 import pickle
 
 def load_data():
-    df = pd.read_pickle("Crime_Data_Analysis_in_LA_Using_ML_Techniques/pickle_files/preprocessed_data.pkl")
-    df_combined = pd.read_pickle("Crime_Data_Analysis_in_LA_Using_ML_Techniques/pickle_files/final_data.pkl")
+    df = pd.read_pickle("pickle_files/preprocessed_data.pkl")
+    df_combined = pd.read_pickle("pickle_files/final_data.pkl")
     return df, df_combined
 
 def ml_analysis():
@@ -32,7 +32,7 @@ def ml_analysis():
         kmeans.fit(df_pca)
         inertias.append(kmeans.inertia_)
     
-    with open('Crime_Data_Analysis_in_LA_Using_ML_Techniques/pickle_files/inertias.pkl', 'wb') as f:
+    with open('pickle_files/inertias.pkl', 'wb') as f:
         pickle.dump(inertias, f)
 
     optimal_clusters = 6
@@ -70,10 +70,10 @@ def ml_analysis():
     crime_counts_pivot = crime_counts_pivot.asfreq('D', fill_value=0)
 
     df_combined = df_pca
-    df_combined.to_pickle('Crime_Data_Analysis_in_LA_Using_ML_Techniques/pickle_files/df_combined.pkl')
-    crime_counts_pivot.to_pickle('Crime_Data_Analysis_in_LA_Using_ML_Techniques/pickle_files/crime_counts_pivot.pkl')
+    df_combined.to_pickle('pickle_files/df_combined.pkl')
+    crime_counts_pivot.to_pickle('pickle_files/crime_counts_pivot.pkl')
 
-    with open("Crime_Data_Analysis_in_LA_Using_ML_Techniques/pickle_files/random_forest_model.pkl", "wb") as file:
+    with open("pickle_files/random_forest_model.pkl", "wb") as file:
         pickle.dump(classifiers["Logistic Regression"], file)
 
     print("ML analysis completed and data saved to pickle files.")

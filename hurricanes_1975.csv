@@ -1,25 +1,3 @@
-hurricane_storm_name,date_start,date_end,number_of_deaths,list_of_areas_affected
-1,,,,
-2,,,,
-2.1,,,,
-2.2,,,,
-2.3,,,,
-2.4,,,,
-2.5,,,,
-2.6,,,,
-2.7,,,,
-2.8,,,,
-2.9,,,,
-2.10,,,,
-2.11,,,,
-2.12,,,,
-2.13,,,,
-2.14,,,,
-2.15,,,,
-2.16,,,,
-2.17,,,,
-2.18,,,,
-3,,,,
-4,,,,
-5,,,,
-6,,,,
+version https://git-lfs.github.com/spec/v1
+oid sha256:6cf48438f91106aa75e06710cbc4a7691fd17c3f3e9373b8dac6c07e90c16de0
+size 295

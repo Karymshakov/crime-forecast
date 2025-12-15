@@ -1,12 +1,32 @@
+import os
+import sys
+
+# Переходим в директорию скрипта для корректной работы с путями
+try:
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+except NameError:
+    # Если __file__ не определен, используем текущую директорию
+    script_dir = os.getcwd()
+    
+# Проверяем, что мы в правильной директории (есть файлы проекта)
+if not os.path.exists('data_loader.py'):
+    # Пытаемся найти правильную директорию
+    current = os.getcwd()
+    for root, dirs, files in os.walk(current):
+        if 'data_loader.py' in files and 'run_project.py' in files:
+            script_dir = root
+            break
+    
+os.chdir(script_dir)
+
 from data_loader import load
 from data_cleaning import clean
 from data_preprocessing import preprocess
 from eda_analysis import eda
 from ml_analysis import ml_analysis
 
-# XXX: Some paths are relative to current and looking for Crime_Data_Analysis_in_LA_Using_ML_Techniques
-# Hence I need to run the code from the root directory: 
-# python Crime_Data_Analysis_in_LA_Using_ML_Techniques\scripts\run_project.py
+# Проект адаптирован для анализа преступности в Кыргызстане
+# Запуск: python run_project.py
 
 def main():
     print('Running project...')
@@ -35,7 +55,7 @@ if __name__ == '__main__':
 
 
 
-## For running Dashboards : 
-# .\Crime_Data_Analysis_in_LA_Using_ML_Techniques\scripts> python -m streamlit run crime_dashboard.py
-# .\Crime_Data_Analysis_in_LA_Using_ML_Techniques\scripts> python -m streamlit run propability_dashboard.py
+## Для запуска дашбордов: 
+# python -m streamlit run crime_dashboard.py
+# python -m streamlit run propability_dashboard.py
   

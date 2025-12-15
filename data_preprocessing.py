@@ -95,25 +95,45 @@ def preprocess_data(df):
     df = df.drop(columns=columns_to_drop)
 
     numerical_columns = df.select_dtypes(include=[np.number]).columns.tolist()
-    df_numerical = df[numerical_columns]
-    threshold = 2
-    mean = np.mean(df_numerical, axis=0)
-    std = np.std(df_numerical, axis=0)
-    outliers = np.where(np.abs(df_numerical - mean) > threshold * std)
-    df_cleaned_numerical = df_numerical[(np.abs(df_numerical - mean) <= threshold * std).all(axis=1)]
-    df_cleaned = df.copy()
-    df_cleaned.loc[:, numerical_columns] = df_cleaned_numerical
-    df.update(df_cleaned)
+    if len(numerical_columns) > 0:
+        df_numerical = df[numerical_columns]
+        threshold = 2
+        mean = np.mean(df_numerical, axis=0)
+        std = np.std(df_numerical, axis=0)
+        # Избегаем деления на ноль
+        std = std.replace(0, 1)
+        outliers = np.where(np.abs(df_numerical - mean) > threshold * std)
+        mask = (np.abs(df_numerical - mean) <= threshold * std).all(axis=1)
+        df_cleaned_numerical = df_numerical[mask]
+        # Обновляем только строки без выбросов
+        df = df[mask].copy()
+        df.loc[:, numerical_columns] = df_cleaned_numerical
 
-    df_encoded = pd.get_dummies(df[['Crime Category', 'Crime Severity', 'Victim Sex']])
-    df_combined = pd.concat([df_encoded, df[['Victim Age', 'Crime Level', 'Primary Crime Code', 'Area Code', 'Premises Code', 'Month', 'Day of Week', 'Crime Part', 'Crime Code', 'Latitude', 'Longitude']]], axis=1)
+    # Проверяем наличие необходимых колонок
+    required_cols = ['Crime Category', 'Crime Severity', 'Victim Sex']
+    available_cols = [col for col in required_cols if col in df.columns]
+    if len(available_cols) > 0:
+        df_encoded = pd.get_dummies(df[available_cols])
+    else:
+        df_encoded = pd.DataFrame(index=df.index)
+    
+    # Собираем числовые колонки для объединения
+    numerical_cols_for_combined = ['Victim Age', 'Crime Level', 'Primary Crime Code', 'Area Code', 
+                                    'Premises Code', 'Month', 'Day of Week', 'Crime Part', 'Crime Code', 
+                                    'Latitude', 'Longitude']
+    available_numerical = [col for col in numerical_cols_for_combined if col in df.columns]
+    
+    if len(available_numerical) > 0:
+        df_combined = pd.concat([df_encoded, df[available_numerical]], axis=1)
+    else:
+        df_combined = df_encoded.copy()
 
     return df, df_combined
 
 def preprocess():
    
-    df_cleaned = pd.read_pickle("Crime_Data_Analysis_in_LA_Using_ML_Techniques/pickle_files/cleaned_data.pkl")
+    df_cleaned = pd.read_pickle("pickle_files/cleaned_data.pkl")
     df_preprocessed, df_combined = preprocess_data(df_cleaned)
     
-    df_preprocessed.to_pickle("Crime_Data_Analysis_in_LA_Using_ML_Techniques/pickle_files/preprocessed_data.pkl")
-    df_combined.to_pickle("Crime_Data_Analysis_in_LA_Using_ML_Techniques/pickle_files/final_data.pkl")
+    df_preprocessed.to_pickle("pickle_files/preprocessed_data.pkl")
+    df_combined.to_pickle("pickle_files/final_data.pkl")
